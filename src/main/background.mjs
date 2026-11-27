@@ -80,8 +80,8 @@ const OPERATION_TIMEOUT = 5000,
 		STATE: 'gremlinStateUpdate',
 		CONTENT_READY: 'GREMLINS_CONTENT_READY'
 	},
-	browserAPI = (typeof browser !== 'undefined') ? browser : chrome,
-	isFirefox = (typeof browser !== 'undefined'),
+	browserAPI = (typeof browser !== 'undefined' && browser?.runtime?.getBrowserInfo) ? browser : chrome,
+	isFirefox = (typeof browser !== 'undefined' && !!browser?.runtime?.getBrowserInfo),
 	MenuBuilder = isFirefox ? FirefoxMenuBuilder : ChromeMenuBuilder,
 	BrowserInterface = isFirefox ? FirefoxBrowserInterface : ChromeBrowserInterface,
 	menuBuilderInstance = new MenuBuilder(browserAPI),
@@ -302,21 +302,6 @@ const OPERATION_TIMEOUT = 5000,
 			throw error;
 		}
 	};
-
-browserAPI.contextMenus.onClicked.addListener((info, tab) => {
-	if (EXTENSION_STATE.menuInstance) {
-		console.log('[Background Debug] Context menu click:', {
-			info,
-			tab,
-			menuInstance: EXTENSION_STATE.menuInstance
-		});
-		EXTENSION_STATE.menuInstance.onClick(info, tab).catch(error => {
-			console.error('[Background Debug] Click handler error:', error);
-		});
-	} else {
-		console.error('[Background Debug] Context menu click received but no instance available');
-	}
-});
 
 browserAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
 	if (!message.command) {

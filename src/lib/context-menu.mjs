@@ -113,8 +113,8 @@ export default function ContextMenu(standardConfig, browserInterface, menuBuilde
 			executionContext.markPhase('handlerPrep');
 			// Convert string values to proper request objects
 			const requestValue = typeof executionContext.menuValue === 'string'
-				? { '_type': 'literal', 'value': executionContext.menuValue }
-				: executionContext.menuValue,
+					? { '_type': 'literal', 'value': executionContext.menuValue }
+					: executionContext.menuValue,
 				result = await (async () => {
 					executionContext.markPhase('handlerStart');
 					console.log('[ContextMenu Flow] Handler execution:', {
@@ -130,6 +130,18 @@ export default function ContextMenu(standardConfig, browserInterface, menuBuilde
 						requestValue
 					);
 					executionContext.markPhase('handlerEnd');
+
+					// Check for silent failure (e.g., no focused editable element)
+					if (handlerResult && handlerResult.success === false) {
+						const msg = 'No editable element focused. Click an input/textarea first, then retry.';
+						browserInterface.showMessage(msg);
+						console.warn('[ContextMenu] Injection failed:', {
+							...executionContext,
+							result: handlerResult,
+							elapsed: executionContext.elapsedMs()
+						});
+					}
+
 					return handlerResult;
 				})();
 

@@ -66,13 +66,13 @@ export default function FirefoxMenuBuilder(browser) {
 	 */	self.menuItem = function (title, parentMenu, clickHandler, value) {
 		// Get contexts from value parameter if provided, otherwise use default contexts
 		const useContexts = value && value.contexts ? value.contexts : contexts;
-		
+
 		console.log('[FirefoxMenuBuilder] Creating menu item:', {
 			title,
 			parentId: parentMenu,
 			contexts: useContexts
 		});
-		
+
 		const menuConfig = {
 				id: useContexts + parentMenu + title + Math.random(),
 				title,
@@ -80,9 +80,9 @@ export default function FirefoxMenuBuilder(browser) {
 				contexts: useContexts // Ensure visible in all contexts
 			},
 			id = browser.menus.create(menuConfig);
-		
+
 		console.log('[FirefoxMenuBuilder] Menu config:', menuConfig);
-		
+
 		itemValues[id] = value;
 		itemHandlers[id] = clickHandler;
 		return id;

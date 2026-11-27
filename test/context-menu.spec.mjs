@@ -22,7 +22,9 @@ describe('ContextMenu', () => {
 			openSettings: jest.fn(),
 			openUrl: jest.fn(),
 			getOptionsAsync: jest.fn(),
-			addStorageListener: jest.fn()
+			addStorageListener: jest.fn(),
+			executeScript: jest.fn().mockResolvedValue([{ result: true }]),
+			sendMessage: jest.fn().mockResolvedValue({ success: true })
 		};
 
 		// Mock menu builder
@@ -435,9 +437,9 @@ describe('ContextMenu', () => {
 				helpCallIndex = menuBuilder.menuItem.mock.calls.indexOf(helpCall),
 				helpInvocationOrder = menuBuilder.menuItem.mock.invocationCallOrder[helpCallIndex];
 
-			expect(separatorCall).toBeDefined("Static separator ('testudo-footer-separator') not created or not found as expected.");
-			expect(customizeCall).toBeDefined("'Customize menus' item ('testudo-customize-menus') not created or not found as expected.");
-			expect(helpCall).toBeDefined("'Help/Support' item ('testudo-help-support') not created or not found as expected.");
+			expect(separatorCall).toBeDefined();
+			expect(customizeCall).toBeDefined();
+			expect(helpCall).toBeDefined();
 
 			// Assert contexts for these specific items
 			expect(separatorCall[1].contexts).toEqual(ALL_CONTEXTS);
@@ -464,6 +466,86 @@ describe('ContextMenu', () => {
 					contexts: ALL_CONTEXTS
 				})
 			);
+		});
+	});
+
+	describe('Click Handler (onClick)', () => {
+		let contextMenu;
+
+		beforeEach(async () => {
+			contextMenu = new ContextMenu(standardConfig, browserInterface, menuBuilder, processMenuObject, true);
+			browserInterface.getOptionsAsync.mockResolvedValue({});
+			browserInterface.storage.local.get.mockResolvedValue({});
+			await contextMenu.init();
+			// Clear mocks after init to isolate click handler calls
+			browserInterface.executeScript.mockClear();
+			browserInterface.sendMessage.mockClear();
+			browserInterface.showMessage.mockClear();
+		});
+
+		it('should call executeScript and sendMessage with correct arguments for injectValue handler', async () => {
+			const tabId = 123,
+				menuValue = 'test-value',
+				value = { menuId: 'menu-1', value: menuValue },
+				result = await contextMenu.onClick(tabId, value);
+
+			expect(browserInterface.executeScript).toHaveBeenCalledWith(tabId, '/content-scripts/inject-value.mjs');
+			expect(browserInterface.sendMessage).toHaveBeenCalledWith(tabId, { _type: 'literal', value: menuValue });
+			expect(result).toEqual({ success: true });
+		});
+
+		it('should call showMessage and reject when handler throws', async () => {
+			const tabId = 123,
+				value = { menuId: 'menu-1', value: 'test-value' },
+				error = new Error('Handler failed');
+
+			browserInterface.executeScript.mockRejectedValueOnce(error);
+
+			await expect(contextMenu.onClick(tabId, value)).rejects.toThrow('Handler failed');
+			expect(browserInterface.showMessage).toHaveBeenCalledWith('Action failed: Handler failed');
+		});
+
+		it('should return early without calling executeScript when value is missing', async () => {
+			const tabId = 123,
+				value = { menuId: 'menu-1' }, // missing .value
+				result = await contextMenu.onClick(tabId, value);
+
+			expect(browserInterface.executeScript).not.toHaveBeenCalled();
+			expect(browserInterface.sendMessage).not.toHaveBeenCalled();
+			expect(result).toBeUndefined();
+		});
+
+		it('should return early without calling executeScript when value is empty string', async () => {
+			const tabId = 123,
+				value = { menuId: 'menu-1', value: '' },
+				result = await contextMenu.onClick(tabId, value);
+
+			expect(browserInterface.executeScript).not.toHaveBeenCalled();
+			expect(browserInterface.sendMessage).not.toHaveBeenCalled();
+			expect(result).toBeUndefined();
+		});
+
+		it('should return early without calling executeScript when value is null', async () => {
+			const tabId = 123,
+				value = { menuId: 'menu-1', value: null },
+				result = await contextMenu.onClick(tabId, value);
+
+			expect(browserInterface.executeScript).not.toHaveBeenCalled();
+			expect(browserInterface.sendMessage).not.toHaveBeenCalled();
+			expect(result).toBeUndefined();
+		});
+
+		it('should call showMessage and return result when handler resolves with success:false', async () => {
+			browserInterface.sendMessage.mockResolvedValueOnce({ success: false });
+
+			const tabId = 123,
+				value = { menuId: 'menu-1', value: 'test-value' },
+				result = await contextMenu.onClick(tabId, value);
+
+			expect(browserInterface.executeScript).toHaveBeenCalledWith(tabId, '/content-scripts/inject-value.mjs');
+			expect(browserInterface.sendMessage).toHaveBeenCalledWith(tabId, { _type: 'literal', value: 'test-value' });
+			expect(browserInterface.showMessage).toHaveBeenCalledWith('No editable element focused. Click an input/textarea first, then retry.');
+			expect(result).toEqual({ success: false });
 		});
 	});
 });

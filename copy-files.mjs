@@ -11,7 +11,7 @@ const sourceDir = path.join(dirname, 'src', 'main');
 const libDir = path.join(dirname, 'src', 'lib');
 const destDir = path.join(dirname, 'pack');
 const destLibDir = path.join(dirname, 'pack', 'lib');
-const filesToCopy = ['background.mjs', 'options.mjs', 'inject-value.mjs', 'paste.mjs'];
+const filesToCopy = ['options.mjs', 'inject-value.mjs', 'paste.mjs'];
 
 console.log('📂 Copying critical files from src/main to pack...');
 

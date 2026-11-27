@@ -1,7 +1,7 @@
 {
 	"name": "Testudoq",
 	"description": "Testudoq emergent testing with a right-click menu for exploratory tests. Create, manage, and execute missions easily.",
-	"version": "1.0.3",
+	"version": "1.0.4",
 	"permissions": [
 		"contextMenus",
 		"storage",
@@ -55,9 +55,6 @@
 			"sha256-a851e7e52774a3c6f04ea1e6ef4d2f331063cbd592f8aa5110b075008c8b3acc",
 			"'unsafe-inline'",
 			"'unsafe-eval'"
-		],
-		"script-src-elem": [
-			"self"
 		],
 		"object-src": [
 			"self"

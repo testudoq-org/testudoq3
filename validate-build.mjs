@@ -78,6 +78,32 @@ try {
 	console.error('❌ Error parsing manifest.json:', err);
 }
 
+// Validate ESM output of background.mjs
+const bgPath = path.join(packDir, 'background.mjs');
+if (fs.existsSync(bgPath)) {
+	const bgContent = fs.readFileSync(bgPath, 'utf8'),
+		hasImport = /\bimport\b/.test(bgContent),
+		hasExport = /\bexport\b/.test(bgContent),
+		hasWebpackRequire = bgContent.includes('__webpack_require__'),
+		hasDynamicImport = /import\s*\(/.test(bgContent);
+	console.log('\nChecking background.mjs ESM output:');
+	if (hasImport || hasExport) {
+		console.log('   OK Native import/export present');
+	} else {
+		console.error('   FAIL No native import/export found');
+	}
+	if (!hasWebpackRequire) {
+		console.log('   OK No __webpack_require__ (legacy format absent)');
+	} else {
+		console.error('   FAIL __webpack_require__ found (legacy format)');
+	}
+	if (!hasDynamicImport) {
+		console.log('   OK No dynamic import()');
+	} else {
+		console.error('   FAIL Dynamic import() found');
+	}
+}
+
 // Function to extract context menu configurations from built files
 async function analyzeMenuConfigurations() {
 	console.log('\n🔍 Analyzing menu context configurations...');
