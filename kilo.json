@@ -1,0 +1,7 @@
+{
+  "instructions": ["AGENTS.md", "SPEC.md"],
+  "skills": {
+    "paths": [".kilo/skills"]
+  },
+  "default_agent": "code"
+}
