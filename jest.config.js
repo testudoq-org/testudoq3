@@ -4,7 +4,10 @@ export default {
 		'^.+\\.m?js$': 'babel-jest',
 		'^.+\\.json$': 'babel-jest'
 	},
-	testEnvironment: 'jsdom',
+  testEnvironment: 'jsdom',
+  coverageReporters: ['text', 'lcov'],
+  coverageDirectory: 'coverage',
+
 	moduleFileExtensions: ['js', 'mjs'],
 	testMatch: ['**/*-spec.js', '**/*-spec.mjs'],
 	// Quarantined: non-runnable under Jest (foreign frameworks / missing deps /
