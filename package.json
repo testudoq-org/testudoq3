@@ -63,7 +63,7 @@
     "eslint-config-airbnb": "^19.0.4",
     "eslint-config-crockford": "^2.0.0",
     "eslint-config-defaults": "^9.0.0",
-    "eslint-plugin-jest": "^27.9.0",
+    "eslint-plugin-jest": "^29.17.1",
     "fs-readdir-recursive": "^1.1.0",
     "html-loader": "^5.1.0",
     "jasmine": "^5.1.0",
