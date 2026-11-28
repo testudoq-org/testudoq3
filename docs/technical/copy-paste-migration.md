@@ -81,8 +81,7 @@ Required permissions in manifest.json:
   "permissions": [
     "contextMenus",
     "scripting",
-    "clipboardRead",
-    "clipboardWrite"
+    "clipboardRead"
   ],
   "host_permissions": ["<all_urls>"]
 }
@@ -251,8 +250,9 @@ class ScriptInjector {
    - `contextMenus`: Context menu creation and management
    - `scripting`: Content script injection
    - `clipboardRead`: Paste operations
-   - `clipboardWrite`: Copy operations
    - Host permissions: Required for script injection
+
+   Note: `clipboardWrite` is not required — `navigator.clipboard.writeText()` works under a user gesture without the manifest permission. `tabs` and `notifications` are not used and are not requested (removed in v1.0.6).
 
 2. Optional Permissions:
    - `storage`: State management
