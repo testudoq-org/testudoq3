@@ -68,7 +68,7 @@
     "html-loader": "^5.0.0",
     "jasmine": "^5.1.0",
     "jest": "^29.7.0",
-    "jest-environment-jsdom": "^29.7.0",
+    "jest-environment-jsdom": "^30.5.2",
     "sinon": "^22.1.0",
     "sourcemap-lookup": "0.0.5",
     "terser-webpack-plugin": "^5.3.10",
