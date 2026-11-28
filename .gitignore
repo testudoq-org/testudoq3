@@ -13,3 +13,6 @@ testudoq*.zip
 dist
 private_key.pem
 packages\
+
+# Coverage output (Jest/crap4js)
+/coverage/
