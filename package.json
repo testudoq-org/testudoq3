@@ -82,7 +82,7 @@
     "jszip": "^3.10.1"
   },
   "dependencies": {
-    "emoji-regex": "^10.3.0",
+    "emoji-regex": "^11.0.0",
     "fs-extra": "^11.4.1",
     "gremlins.js": "github:marmelab/gremlins.js#master",
     "javascript-obfuscator": "^4.1.0",
