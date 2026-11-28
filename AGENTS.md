@@ -19,11 +19,13 @@ Current focus: reactivating/improving gremlins attack — restore context menu i
 ## Tech stack and commands
 
 - JavaScript (ES6+), browser extension (MV3), webpack bundling
-- Gremlins.js (via unpkg.com / local gremlins.min.js)
+- Gremlins.js — bundled locally as `gremlins.min.js` and injected on demand (the `unpkg.com` CDN is referenced only by the user-run bookmarklet generator, not by the extension's host permissions)
 - Tests: Jasmine + Testem (`test/**/*-spec.mjs`, bundled by `webpack.testem.config.js`), `npm test` → `testem ci -R dot`
 - Lint: ESLint crockford config, `npm run lint` (eslint src test)
 - Build: `npm run build-extension` (common codebase build → `pack/`); `npm run build:chrome` / `npm run build:firefox` / `npm run build:all` (run `build-extension` then package via `package.mjs`); `npm run package` (alias for `build:all`); `npm run validate-package` (asserts both ZIPs). Output: `dist/chrome/testudoq-<version>-chrome.zip` and `dist/firefox/testudoq-<version>-firefox.zip` (`pack/` and `dist/` are gitignored).
 - Browser test: `npm run test-browser` (testem interactive)
+- CI/automation (`.github/`): `workflows/ci.yml` (lint + jest unit/e2e + `build:all` on PR/push to `main`), `workflows/sbom.yml` (CycloneDX SBOM via pinned `@cyclonedx/cdxgen`, uploaded as a CI artifact only — never bundled), `workflows/dependabot-auto-merge.yml` (auto-merges semver-patch Dependabot PRs), and `dependabot.yml` (weekly grouped npm updates; webpack major ignored).
+- Manifest permissions (narrowest set, v1.0.6): `contextMenus`, `storage`, `activeTab`, `scripting`, `clipboardRead`. `tabs`, `notifications`, and `clipboardWrite` were removed after a Chrome Web Store rejection; `test/manifest-permissions-spec.mjs` guards the exact set.
 
 Commands:
 - `npm run lint` — static analysis
