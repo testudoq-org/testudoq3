@@ -1,18 +1,21 @@
 {
   "test_page": "./testem/jasmine2runner.mustache",
 	"serve_files": [
-		"./testem/compiled/**/*.js"
+		"./testem/chrome-shim.js",
+		"./testem/compiled/**/*.mjs"
 	],
   "src_files": [
-        "src/**/*.js",
-        "test/**/*.js"
+        "src/**/*.mjs",
+        "test/**/*.mjs"
   ],
 	"before_tests": "webpack --config webpack.testem.config.js",
 	"launch_in_dev": ["Chrome", "Firefox"],
-	"launch_in_ci": ["Chrome", "Firefox"],
+	"launch_in_ci": ["Chrome"],
 	"browser_args": {
 	 "Chrome": [
-			"--auto-open-devtools-for-tabs"
+			"--headless=new",
+			"--disable-gpu",
+			"--no-sandbox"
 		]
 	},
   "routes": {

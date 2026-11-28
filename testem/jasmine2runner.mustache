@@ -4,13 +4,15 @@
   <title>Test'em</title>
   <script src="/jasmine/jasmine.js"></script>
   <script src="/jasmine/jasmine-html.js"></script>
-  <script src="/jasmine/boot.js"></script>
+  <script src="/jasmine/boot0.js"></script>
   <script src="/testem.js"></script>
 
 
   {{#serve_files}}
 	<script src="/{{src}}"></script>
 	{{/serve_files}}
+
+	<script src="/jasmine/boot1.js"></script>
 
 	{{#css_files}}
 	<link rel="stylesheet" href="/{{src}}">

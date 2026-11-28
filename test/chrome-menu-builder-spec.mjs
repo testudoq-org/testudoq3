@@ -1,6 +1,6 @@
 /*global describe, it, expect, beforeEach, jasmine, expectAsync*/
-import { FakeChromeApi } from './utils/fake-chrome-api.mjs';
-import { ChromeMenuBuilder } from '../src/lib/chrome-menu-builder.mjs';
+import { FakeBrowserAPI } from './utils/fake-chrome-api.mjs';
+import ChromeMenuBuilder from '../src/lib/chrome-menu-builder.mjs';
 
 describe('ChromeMenuBuilder', function () {
 	let underTest, chrome, index = 0, clickHandler;
@@ -9,7 +9,7 @@ describe('ChromeMenuBuilder', function () {
 	};
 
 	beforeEach(function () {
-		chrome = new FakeChromeApi();
+		chrome = new FakeBrowserAPI();
 		chrome.contextMenus.create.and.callFake(() => index++);
 		chrome.storage.local.get.and.returnValue(Promise.resolve({}));
 		chrome.storage.local.set.and.returnValue(Promise.resolve());

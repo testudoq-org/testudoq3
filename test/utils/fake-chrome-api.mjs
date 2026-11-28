@@ -1,14 +1,33 @@
-import sinon from 'sinon';
+/**
+ * Fake Chrome API for testing.
+ * Provides a minimal implementation of the Chrome extension API.
+ * Spies are real Jasmine spies (jasmine.createSpy) so that Jasmine
+ * matchers such as toHaveBeenCalledWith and calls.argsFor/count/mostRecent
+ * work as expected in both testem (browser) and the Node Jasmine harness.
+ */
+
+/* global jasmine */
+function createSpy(initialImpl) {
+	return jasmine.createSpy('api', initialImpl);
+}
+
+function createEvent() {
+	return {
+		addListener: createSpy(() => {}),
+		removeListener: createSpy(() => {})
+	};
+}
 
 export class FakeBrowserAPI {
 	constructor() {
-		const createEvent = () => ({
-			addListener: sinon.stub(),
-			removeListener: sinon.stub()
-		});
-
-		this.executeScript = sinon.stub().resolves([{ result: true }]);
-		this.sendMessage = sinon.stub().resolves({ success: true });
+		this.executeScript = createSpy(() => Promise.resolve([{ result: true }]));
+		this.sendMessage = createSpy(() => Promise.resolve({ success: true }));
+		this.getActiveTabId = createSpy(() => Promise.resolve(1));
+		this.showMessage = createSpy(() => {});
+		this.openSettings = createSpy(() => {});
+		this.openUrl = createSpy(() => {});
+		this.addStorageListener = createSpy(() => {});
+		this.getOptionsAsync = createSpy(() => Promise.resolve({}));
 
 		// Keep other APIs for potential future use
 		this.runtime = {
@@ -16,34 +35,35 @@ export class FakeBrowserAPI {
 		};
 
 		this.contextMenus = {
-			create: sinon.stub(),
-			removeAll: sinon.stub().resolves(undefined),
+			create: createSpy(() => {}),
+			removeAll: createSpy(() => Promise.resolve(undefined)),
 			onClicked: createEvent(),
-			update: sinon.stub().resolves(undefined),
-			getAll: sinon.stub().resolves([])
+			update: createSpy(() => Promise.resolve(undefined)),
+			getAll: createSpy(() => Promise.resolve([]))
 		};
 
 		this.tabs = {
-			query: sinon.stub().resolves([{ id: 1 }])
+			query: createSpy(() => Promise.resolve([{ id: 1 }]))
 		};
 
 		this.storage = {
 			local: {
-				get: sinon.stub().resolves({}),
-				set: sinon.stub().resolves(undefined),
-				clear: sinon.stub().resolves(undefined)
+				get: createSpy(() => Promise.resolve({})),
+				set: createSpy(() => Promise.resolve(undefined)),
+				remove: createSpy(() => Promise.resolve(undefined)),
+				clear: createSpy(() => Promise.resolve(undefined))
 			},
 			sync: {
-				get: sinon.stub().resolves({}),
-				set: sinon.stub().resolves(undefined)
+				get: createSpy(() => Promise.resolve({})),
+				set: createSpy(() => Promise.resolve(undefined))
 			},
 			onChanged: createEvent()
 		};
 
 		this.permissions = {
-			request: sinon.stub().resolves(true),
-			remove: sinon.stub().resolves(true),
-			contains: sinon.stub().resolves(true)
+			request: createSpy(() => Promise.resolve(true)),
+			remove: createSpy(() => Promise.resolve(true)),
+			contains: createSpy(() => Promise.resolve(true))
 		};
 	}
 }

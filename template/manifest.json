@@ -1,7 +1,7 @@
 {
 	"name": "Testudoq",
 	"description": "Testudoq emergent testing with a right-click menu for exploratory tests. Create, manage, and execute missions easily.",
-	"version": "1.0.4",
+	"version": "1.0.5",
 	"permissions": [
 		"contextMenus",
 		"storage",

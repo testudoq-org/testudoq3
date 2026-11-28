@@ -45,14 +45,17 @@ export default function FirefoxMenuBuilder(browser) {
 	/**
 	 * Creates a separator.
 	 * @param {string} parentMenu - The ID of the parent menu.
+	 * @param {Object} [options] - Optional configuration for the separator
+	 * @param {string[]} [options.contexts] - Array of contexts where separator should appear
 	 * @returns {string} The ID of the created separator.
 	 */
-	self.separator = function (parentMenu) {
+	self.separator = function (parentMenu, options = {}) {
+		const useContexts = Array.isArray(options?.contexts) ? options.contexts : contexts;
 		return browser.menus.create({
 			id: parentMenu + Math.random(),
 			type: 'separator',
 			parentId: parentMenu,
-			contexts // Ensure visible in all contexts
+			contexts: useContexts // Ensure visible in all contexts
 		});
 	};
 
@@ -65,15 +68,8 @@ export default function FirefoxMenuBuilder(browser) {
 	 * @returns {string} The ID of the created menu item.
 	 */	self.menuItem = function (title, parentMenu, clickHandler, value) {
 		// Get contexts from value parameter if provided, otherwise use default contexts
-		const useContexts = value && value.contexts ? value.contexts : contexts;
-
-		console.log('[FirefoxMenuBuilder] Creating menu item:', {
-			title,
-			parentId: parentMenu,
-			contexts: useContexts
-		});
-
-		const menuConfig = {
+		const useContexts = value && value.contexts ? value.contexts : contexts,
+			menuConfig = {
 				id: useContexts + parentMenu + title + Math.random(),
 				title,
 				parentId: parentMenu,
@@ -81,6 +77,11 @@ export default function FirefoxMenuBuilder(browser) {
 			},
 			id = browser.menus.create(menuConfig);
 
+		console.log('[FirefoxMenuBuilder] Creating menu item:', {
+			title,
+			parentId: parentMenu,
+			contexts: useContexts
+		});
 		console.log('[FirefoxMenuBuilder] Menu config:', menuConfig);
 
 		itemValues[id] = value;

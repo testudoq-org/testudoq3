@@ -2,6 +2,7 @@ import injectValueRequestHandler from './inject-value-request-handler.mjs';
 import pasteRequestHandler from './paste-request-handler.mjs';
 import copyRequestHandler from './copy-request-handler.mjs';
 import gremlinsAttackHandler from './gremlins-attack-handler.mjs';
+import Logger from './logger.mjs';
 
 /**
  * Creates a context menu manager.
@@ -23,7 +24,8 @@ export default function ContextMenu(standardConfig, browserInterface, menuBuilde
 		ALL_CONTEXTS = ['page', 'selection', 'link', 'editable'],
 		FOOTER_SEPARATOR_ID = 'testudo-footer-separator',
 		FOOTER_CUSTOMIZE_ID = 'testudo-customize-menus',
-		FOOTER_HELP_ID = 'testudo-help-support';
+		FOOTER_HELP_ID = 'testudo-help-support',
+		GREMLINS_ATTACK_ID = 'testudo-gremlins-attack';
 
 	let handlerType = 'injectValue',
 		isRebuilding = false,
@@ -351,6 +353,30 @@ export default function ContextMenu(standardConfig, browserInterface, menuBuilde
 		});
 	}
 
+	// --- Gremlins Attack menu item ---
+	async function addGremlinsAttackMenu(rootMenu) {
+		// Check if there's an active attack to show stop option
+		// For now, always show start attack option
+		menuBuilder.menuItem(
+			'Gremlins attack',
+			rootMenu,
+			async (tabId, value) => {
+				try {
+					Logger.log('ContextMenu', 'Starting gremlins attack', { tabId });
+					const result = await gremlinsAttackHandler.start(browserInterface, tabId, value?.config || {});
+					Logger.log('ContextMenu', 'Gremlins attack started', { result });
+					return result;
+				} catch (error) {
+					Logger.error('ContextMenu', 'Failed to start gremlins attack', error);
+					browserInterface.showMessage(`Gremlins attack failed: ${error.message}`);
+					throw error;
+				}
+			},
+			{ id: GREMLINS_ATTACK_ID, contexts: ALL_CONTEXTS, config: {} }
+		);
+		console.debug('[ContextMenu] Gremlins attack menu added:', { id: GREMLINS_ATTACK_ID });
+	}
+
 
 	/**
 	 * @async
@@ -407,7 +433,10 @@ export default function ContextMenu(standardConfig, browserInterface, menuBuilde
 			// (re-enable this if you still need to load additionalMenus)
 			// await loadAdditionalMenus(options?.additionalMenus, rootMenu);
 
-			// 2) static footer
+			// 2) gremlins attack menu
+			await addGremlinsAttackMenu(rootMenu);
+
+			// 3) static footer
 			addStaticFooter(rootMenu);
 
 			await saveState();

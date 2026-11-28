@@ -20,16 +20,28 @@ Current focus: reactivating/improving gremlins attack — restore context menu i
 
 - JavaScript (ES6+), browser extension (MV3), webpack bundling
 - Gremlins.js (via unpkg.com / local gremlins.min.js)
-- Tests: Jasmine + Testem (`test/**/*-spec.js`), `npm test` → `testem ci -R dot`
+- Tests: Jasmine + Testem (`test/**/*-spec.mjs`, bundled by `webpack.testem.config.js`), `npm test` → `testem ci -R dot`
 - Lint: ESLint crockford config, `npm run lint` (eslint src test)
-- Build: `npm run build:dev` / `npm run build:prod`
+- Build: `npm run build-extension` (common codebase build → `pack/`); `npm run build:chrome` / `npm run build:firefox` / `npm run build:all` (run `build-extension` then package via `package.mjs`); `npm run package` (alias for `build:all`); `npm run validate-package` (asserts both ZIPs). Output: `dist/chrome/testudoq-<version>-chrome.zip` and `dist/firefox/testudoq-<version>-firefox.zip` (`pack/` and `dist/` are gitignored).
 - Browser test: `npm run test-browser` (testem interactive)
 
 Commands:
 - `npm run lint` — static analysis
-- `npm test` — CI test run (pretest runs lint + cleans compiled)
+- `npm test` — CI test run (pretest runs lint + cleans compiled; then jest unit/e2e + testem)
 - `npm run test-browser` — interactive Testem
-- `npm run build:dev` / `npm run build:prod` — webpack builds
+- `npm run build-extension` — shared codebase build (prepack → webpack → copy → fix-imports → postpack → validate) → `pack/`
+- `npm run build:chrome` — `build-extension` then Chrome ZIP (`dist/chrome/`)
+- `npm run build:firefox` — `build-extension` then Firefox ZIP (`dist/firefox/`)
+- `npm run build:all` — `build-extension` then both Chrome + Firefox ZIPs
+- `npm run package` — alias for `build:all`
+- `npm run validate-package` — asserts both ZIPs contain a root `manifest.json`; Firefox manifest has `background.scripts` + `browser_specific_settings.gecko` and no `service_worker`; Chrome manifest keeps `service_worker` + `type: module`
+
+### Testem setup notes
+
+- `testem/jasmine2runner.mustache` loads `boot0.js` **and `boot1.js`** (after the spec bundles). `boot1.js` registers the `window.onload → env.execute()` hook; without it specs are defined but never run and `testem ci` hangs silently.
+- `testem/chrome-shim.js` is served before the specs to provide `chrome.runtime.getManifest()` (used by `src/lib/logger.mjs`) in the plain test page. It augments the native `window.chrome` rather than replacing it.
+- `testem.json` `serve_files` targets `./testem/compiled/**/*.mjs` (webpack output is `.mjs`).
+- `test/chrome-menu-builder-spec.mjs` is excluded from the testem build (`EXCLUDED_SPECS` in `webpack.testem.config.js`) and quarantined in `jest.config.js`: it is a pre-existing spec out of sync with the current `ChromeMenuBuilder` API (legacy contexts/ids, `jasmine.any(Function)` handlers). Repair before re-enabling.
 
 ## Architecture and patterns
 

@@ -1,5 +1,5 @@
 /*global describe, it, expect, beforeEach, afterEach, jasmine */
-import { initConfigWidget } from '../src/lib/init-config-widget.mjs';
+import initConfigWidget from '../src/lib/init-config-widget.mjs';
 
 describe('initConfigWidget', function () {
 	let underTest, browserInterface, mainScreen, addScreen, sectionForCustom, sectionWithoutCustom,
