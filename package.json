@@ -7,6 +7,9 @@
   },
   "scripts": {
     "lint": "eslint \"src/**/*.{js,mjs}\" \"test/**/*.{js,mjs}\"",
+    "lint:crap": "crap4js",
+    "lint:dry": "dry4js src --exclude 'src/**/*.test.*' --exclude 'test/**'",
+    "quality": "npm run lint && npm run lint:crap && npm run lint:dry",
     "test:unit": "cross-env NODE_ENV=test jest --passWithNoTests",
     "test:e2e": "cross-env NODE_ENV=test jest test/e2e --runInBand --passWithNoTests",
     "pretest": "npm run lint && node -e \"require('fs-extra').removeSync('./testem/compiled')\"",
@@ -34,6 +37,16 @@
     "post-build-min-obs": "node post-build-min-obs",
     "cleanup": "node --experimental-modules clean-duplicates.mjs"
   },
+  "crap": {
+    "coverageCommand": "npx jest --coverage --passWithNoTests",
+    "coverageDir": "coverage",
+    "sourceGlob": [
+      "src/**/*.js",
+      "src/**/*.mjs",
+      "!**/*.test.*",
+      "!**/node_modules/**"
+    ]
+  },
   "devDependencies": {
     "@babel/core": "^7.27.1",
     "@babel/plugin-transform-modules-commonjs": "^7.27.1",
@@ -42,8 +55,10 @@
     "babel-loader": "^9.2.1",
     "copy-webpack-plugin": "^12.0.2",
     "copyfiles": "^2.4.1",
+    "crap4js": "^1.0.1-beta.8",
     "cross-env": "^7.0.3",
     "csp-html-webpack-plugin": "^5.1.0",
+    "dry-4-js": "^0.5.0-alpha.5",
     "eslint": "^8.55.0",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-config-crockford": "^2.0.0",
