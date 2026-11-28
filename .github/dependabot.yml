@@ -7,14 +7,27 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "UTC"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-minor-days: 7
+      semver-patch-days: 3
     groups:
-      patch-updates:
+      npm-patch:
+        applies-to: version-updates
         patterns: ["*"]
         update-types: ["patch"]
+      npm-minor:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor"]
     commit-message:
       prefix: "chore(deps)"
-    labels: ["dependencies", "automated"]
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "automated"
     ignore:
       - dependency-name: "webpack"
         update-types: ["version-update:semver-major"]
