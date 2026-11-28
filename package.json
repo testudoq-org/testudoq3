@@ -51,7 +51,7 @@
     "@babel/core": "^7.29.16",
     "@babel/plugin-transform-modules-commonjs": "^7.27.1",
     "@babel/preset-env": "^7.27.2",
-    "@jest/globals": "^29.7.0",
+    "@jest/globals": "^30.5.2",
     "babel-loader": "^9.2.1",
     "copy-webpack-plugin": "^14.0.0",
     "copyfiles": "^2.4.1",
