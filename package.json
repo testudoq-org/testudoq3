@@ -85,7 +85,7 @@
     "emoji-regex": "^11.0.0",
     "fs-extra": "^11.4.1",
     "gremlins.js": "github:marmelab/gremlins.js#master",
-    "javascript-obfuscator": "^4.1.0",
+    "javascript-obfuscator": "^5.10.1",
     "ncp": "^2.0.0",
     "testudoq": "file:"
   },
