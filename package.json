@@ -63,7 +63,7 @@
     "eslint-config-airbnb": "^19.0.4",
     "eslint-config-crockford": "^2.0.0",
     "eslint-config-defaults": "^9.0.0",
-    "eslint-plugin-jest": "^29.17.1",
+    "eslint-plugin-jest": "^29.17.2",
     "fs-readdir-recursive": "^1.1.0",
     "html-loader": "^5.1.0",
     "jasmine": "^5.1.0",
@@ -77,7 +77,7 @@
     "web-ext": "^8.10.0",
     "webpack": "^5.113.0",
     "webpack-cli": "^7.3.1",
-    "webpack-dev-middleware": "^8.6.1",
+    "webpack-dev-middleware": "^8.6.3",
     "webpack-merge": "^6.0.1",
     "jszip": "^3.10.1"
   },
